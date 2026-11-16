@@ -11,6 +11,9 @@ git pull --ff-only
 echo "→ Installing PHP dependencies"
 composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
+# The build generates route helpers from the app's routes; a route cache from the last deploy would hide new ones.
+php artisan optimize:clear >/dev/null
+
 echo "→ Building the frontend"
 npm ci --no-audit --no-fund
 npm run build
