@@ -95,6 +95,7 @@ abstract class Pipeline
         string $prompt,
         array $environment = [],
         ?string $resumeSessionId = null,
+        ?string $extraSystemPrompt = null,
     ): void {
         $project = $run->project;
         $budget = config('factory.runner.max_budget_usd');
@@ -112,7 +113,7 @@ abstract class Pipeline
                 maxBudgetUsd: is_numeric($budget) ? (float) $budget : null,
                 resumeSessionId: $resumeSessionId,
                 environment: $environment,
-                appendSystemPrompt: self::UNATTENDED_PROMPT,
+                appendSystemPrompt: trim(self::UNATTENDED_PROMPT."\n\n".($extraSystemPrompt ?? '')),
                 provider: $credential->provider,
                 baseUrl: $credential->base_url,
             ),

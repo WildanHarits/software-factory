@@ -46,6 +46,14 @@ class WorkspaceManager
         $this->git->run(['fetch', '--prune', 'origin'], $repo, $credential, timeout: 1800);
     }
 
+    /**
+     * The clone's git exclude file. It applies to every worktree, so files listed there are never committed.
+     */
+    public function gitExcludePath(Project $project): string
+    {
+        return $this->repoPath($project).'/.git/info/exclude';
+    }
+
     public function repoPath(Project $project): string
     {
         return $this->projectPath($project).'/repo';

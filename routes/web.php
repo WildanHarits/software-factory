@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\Projects\RunController;
+use App\Http\Controllers\Projects\TicketAttachmentController;
 use App\Http\Controllers\Projects\TicketController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
@@ -55,6 +56,10 @@ Route::prefix('{current_team}')
             Route::post('projects/{project}/tickets/{ticket}/retry', [TicketController::class, 'retry'])->name('projects.tickets.retry');
             Route::post('projects/{project}/tickets/{ticket}/cancel', [TicketController::class, 'cancel'])->name('projects.tickets.cancel');
             Route::post('projects/{project}/tickets/{ticket}/publish', [TicketController::class, 'publish'])->name('projects.tickets.publish');
+
+            Route::post('projects/{project}/tickets/{ticket}/attachments', [TicketAttachmentController::class, 'store'])->name('projects.tickets.attachments.store');
+            Route::get('projects/{project}/tickets/{ticket}/attachments/{attachment}', [TicketAttachmentController::class, 'show'])->name('projects.tickets.attachments.show');
+            Route::delete('projects/{project}/tickets/{ticket}/attachments/{attachment}', [TicketAttachmentController::class, 'destroy'])->name('projects.tickets.attachments.destroy');
         });
     });
 

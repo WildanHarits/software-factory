@@ -8,6 +8,7 @@ use App\Models\Ticket;
 use App\Models\TicketDocument;
 use App\Runner\RunFailed;
 use App\Runner\RunRecorder;
+use App\Tickets\TicketAttachments;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -61,6 +62,13 @@ class TicketPhase extends Pipeline
         );
 
         try {
+            $attachments = app(TicketAttachments::class)
+                ->copyToWorkspace($ticket, $worktree, $this->workspaces->gitExcludePath($run->project));
+
+            if ($attachments !== []) {
+                $log->output(count($attachments) === 1 ? '1 supporting file for the agent' : count($attachments).' supporting files for the agent');
+            }
+
             $log->stage($reply !== ''
                 ? "Sending your reply to the agent ({$stage->label()})"
                 : 'Running '.$this->command($stage->value));
@@ -75,6 +83,7 @@ class TicketPhase extends Pipeline
                     'SPECIFY_FEATURE_DIRECTORY' => (string) $ticket->feature_dir,
                 ],
                 $reply !== '' ? $ticket->session_id : null,
+                TicketAttachments::promptFor($attachments),
             );
 
             $this->commitAndPush(

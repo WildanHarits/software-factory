@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { AttachmentPicker } from '@/components/board/ticket-attachments';
 import TicketFormFields from '@/components/board/ticket-form-fields';
 import type { TicketFormOptions } from '@/components/board/ticket-form-fields';
 import { Button } from '@/components/ui/button';
@@ -58,6 +59,8 @@ export default function NewTicketDialog({
                                 errors={errors}
                             />
 
+                            <AttachmentPicker errors={errors} />
+
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
                                     <Button variant="secondary">Cancel</Button>
@@ -67,7 +70,7 @@ export default function NewTicketDialog({
                                     disabled={processing}
                                     data-test="create-ticket-submit"
                                 >
-                                    Add to Backlog
+                                    {processing ? 'Saving…' : 'Add to Backlog'}
                                 </Button>
                             </DialogFooter>
                         </>

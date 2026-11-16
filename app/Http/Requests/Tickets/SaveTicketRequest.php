@@ -4,6 +4,7 @@ namespace App\Http\Requests\Tickets;
 
 use App\Enums\ApprovalMode;
 use App\Models\Project;
+use App\Tickets\TicketAttachments;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -33,6 +34,8 @@ class SaveTicketRequest extends FormRequest
             'approval_mode' => ['required', Rule::enum(ApprovalMode::class)],
             'skip_clarify' => ['boolean'],
             'skip_analyze' => ['boolean'],
+            // Files can be attached when the feature is created; later they're added from the panel.
+            ...($this->isMethod('post') ? TicketAttachments::rules() : []),
         ];
     }
 

@@ -9,6 +9,7 @@ use App\Http\Requests\Tickets\SaveTicketRequest;
 use App\Models\Project;
 use App\Models\Team;
 use App\Models\Ticket;
+use App\Tickets\TicketAttachments;
 use App\Tickets\TicketWorkflow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,11 +25,17 @@ class TicketController extends Controller
         //
     }
 
-    public function store(SaveTicketRequest $request, Team $current_team, Project $project): RedirectResponse
+    public function store(SaveTicketRequest $request, Team $current_team, Project $project, TicketAttachments $attachments): RedirectResponse
     {
-        $ticket = $this->workflow->create($project, $request->user(), $request->validated());
+        $data = $request->validated();
+        unset($data['attachments']);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('#:number created in Backlog.', ['number' => $ticket->number])]);
+        $ticket = $this->workflow->create($project, $request->user(), $data);
+        $files = $attachments->store($ticket, $request->file('attachments', []), $request->user());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $files === []
+            ? __('#:number created in Backlog.', ['number' => $ticket->number])
+            : trans_choice('#:number created in Backlog with :count file.|#:number created in Backlog with :count files.', count($files), ['number' => $ticket->number, 'count' => count($files)])]);
 
         return $this->toBoard($current_team, $project, $ticket);
     }

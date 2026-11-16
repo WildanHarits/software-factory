@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { AttachmentsList } from '@/components/board/ticket-attachments';
 import { TicketStatusLine } from '@/components/board/ticket-card';
 import TicketFormFields from '@/components/board/ticket-form-fields';
 import type { TicketFormOptions } from '@/components/board/ticket-form-fields';
@@ -174,6 +175,14 @@ function PanelBody({
                     <Markdown>{ticket.description}</Markdown>
                 </Section>
             ) : null}
+
+            <Section title="Supporting files">
+                <AttachmentsList
+                    attachments={ticket.attachments}
+                    args={args}
+                    canWork={canWork}
+                />
+            </Section>
 
             <Section title="Runs">
                 {ticket.runs.length === 0 ? (

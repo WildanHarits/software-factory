@@ -50,6 +50,16 @@ export type TicketDocument = {
     updated_at: string | null;
 };
 
+export type TicketAttachment = {
+    id: number;
+    name: string;
+    mime_type: string | null;
+    size: number;
+    is_image: boolean;
+    uploaded_by: string | null;
+    created_at: string | null;
+};
+
 export type TicketDetail = TicketCard & {
     description: string | null;
     stage_label: string;
@@ -66,6 +76,7 @@ export type TicketDetail = TicketCard & {
     created_at: string | null;
     last_run: RunSummary | null;
     last_message: string | null;
+    attachments: TicketAttachment[];
     documents: TicketDocument[];
     runs: RunSummary[];
 };

@@ -89,6 +89,14 @@ class Ticket extends Model
     }
 
     /**
+     * @return HasMany<TicketAttachment, $this>
+     */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(TicketAttachment::class)->orderBy('id');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo
@@ -182,6 +190,8 @@ class Ticket extends Model
             'created_at' => $this->created_at?->toISOString(),
             'last_run' => $this->lastRun?->toSummary(),
             'last_message' => $this->lastRun?->result_text,
+            'attachments' => $this->attachments()->with('uploader')->get()
+                ->map(fn (TicketAttachment $attachment) => $attachment->toSummary())->values(),
             'documents' => $this->documents->map(fn (TicketDocument $document) => [
                 'path' => $document->path,
                 'name' => basename($document->path),
